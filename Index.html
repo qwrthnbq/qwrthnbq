@@ -1,0 +1,108 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NOX AI</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#080610;color:white;
+ font-family:Arial,sans-serif;text-align:center;
+ min-height:100vh;display:flex;justify-content:center;
+ align-items:center;padding:20px
+}
+.app{width:100%;max-width:430px}
+h1{font-size:48px;letter-spacing:12px;color:#bd75ff}
+.sub{color:#aaa;font-size:13px;letter-spacing:4px}
+.orb{
+ width:190px;height:190px;margin:35px auto;
+ border-radius:50%;
+ background:radial-gradient(circle,#c78aff,#6423a0 45%,#160a27 75%);
+ box-shadow:0 0 35px #922be8,0 0 80px #541080;
+ display:grid;place-items:center;font-size:48px;
+}
+button{
+ background:#8d36c9;color:white;border:0;
+ padding:15px 22px;border-radius:30px;
+ font-size:16px;margin:7px;cursor:pointer
+}
+#status{color:#c78aff;margin:20px}
+#reply{color:#eee;min-height:50px;line-height:1.5}
+input{
+ width:90%;padding:14px;border-radius:25px;
+ border:1px solid #7137a1;background:#171020;
+ color:white;margin:12px
+}
+</style>
+</head>
+<body>
+<div class="app">
+<h1>NOX</h1>
+<div class="sub">YOUR PERSONAL AI</div>
+<div class="orb">✦</div>
+<div id="status">SYSTEM STANDBY</div>
+<button onclick="listen()">ACTIVATE NOX</button>
+<button onclick="stopNox()">STOP</button>
+<input id="command" placeholder="Type a command...">
+<button onclick="typeCommand()">SEND</button>
+<div id="reply">Awaiting your command.</div>
+</div>
+<script>
+const statusBox=document.getElementById("status");
+const reply=document.getElementById("reply");
+const input=document.getElementById("command");
+
+function speak(text){
+ reply.textContent=text;
+ const u=new SpeechSynthesisUtterance(text);
+ u.lang="en-US";
+ u.rate=1;
+ const voices=speechSynthesis.getVoices();
+ const female=voices.find(v=>/female|zira|samantha|google.*english/i.test(v.name));
+ if(female)u.voice=female;
+ speechSynthesis.speak(u);
+}
+function processCommand(text){
+ const t=text.toLowerCase();
+ if(t.includes("hello")||t.includes("hey")){
+ speak("Hello. Nox is online. How can I help?");
+ }else if(t.includes("time")){
+ speak("The time is "+new Date().toLocaleTimeString());
+ }else if(t.includes("date")){
+ speak("Today is "+new Date().toDateString());
+ }else if(t.includes("open youtube")){
+ speak("Opening YouTube.");
+ window.open("https://youtube.com","_blank");
+ }else if(t.includes("open google")){
+ speak("Opening Google.");
+ window.open("https://google.com","_blank");
+ }else if(t.includes("who are you")){
+ speak("I am Nox, your personal assistant.");
+ }else{
+ speak("I heard you say "+text+". I am still learning that command.");
+ }
+}
+function listen(){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){speak("Speech recognition is not supported in this browser.");return;}
+ const r=new SR();
+ r.lang="en-US";
+ r.interimResults=false;
+ r.onstart=()=>statusBox.textContent="LISTENING...";
+ r.onresult=e=>processCommand(e.results[0][0].transcript);
+ r.onerror=()=>statusBox.textContent="MICROPHONE ERROR";
+ r.onend=()=>statusBox.textContent="SYSTEM STANDBY";
+ r.start();
+}
+function stopNox(){
+ speechSynthesis.cancel();
+ statusBox.textContent="SYSTEM STANDBY";
+ reply.textContent="Nox stopped.";
+}
+function typeCommand(){
+ if(input.value.trim())processCommand(input.value.trim());
+}
+</script>
+</body>
+</html>
